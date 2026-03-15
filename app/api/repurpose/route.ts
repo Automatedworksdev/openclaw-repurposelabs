@@ -1,10 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { OpenAI } from 'openai'
 
-// Mock response for development
-const MOCK_MODE = true
-
-const openai = MOCK_MODE ? null : new OpenAI({
+const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
 })
 
@@ -19,32 +16,6 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // In mock mode, return sample outputs
-    if (MOCK_MODE) {
-      await new Promise(resolve => setTimeout(resolve, 1000)) // Simulate processing
-
-      const mockOutputs = formats.map((format: string) => ({
-        format,
-        content: `This is a mock ${format} generated from your content. In production, this would be AI‑repurposed content optimized for ${format}.`,
-        suggestions: [
-          `Add a call‑to‑action for ${format}`,
-          `Include relevant hashtags for ${format}`,
-          `Optimize length for ${format} platform`,
-        ],
-      }))
-
-      return NextResponse.json({ outputs: mockOutputs })
-    }
-
-    // Real OpenAI processing
-    if (!openai) {
-      return NextResponse.json(
-        { error: 'OpenAI not configured' },
-        { status: 500 }
-      )
-    }
-
-    // For each format, generate repurposed content
     const outputs = []
     for (const format of formats) {
       const prompt = `
